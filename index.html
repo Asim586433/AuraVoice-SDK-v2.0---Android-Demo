@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AuraVoice SDK v2.0 - Android Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --primary-light: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --surface: #ffffff;
+            --background: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --elevation-1: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --elevation-2: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --elevation-3: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Status Bar */
+        .status-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+            box-shadow: var(--elevation-2);
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
+        .status-dot.active {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Main Container */
+        .app-container {
+            max-width: 500px;
+            margin: 60px auto 0;
+            background: var(--surface);
+            min-height: calc(100vh - 120px);
+            position: relative;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 30px 24px;
+            border-radius: 0 0 30px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .hero-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .version-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        /* Enhanced Stats Cards */
+        .stat-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--elevation-3);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+
+        .stat-icon.latency {
+            background: var(--gradient-primary);
+        }
+
+        .stat-icon.quality {
+            background: var(--gradient-success);
+        }
+
+        .stat-icon.uptime {
+            background: var(--gradient-warning);
+        }
+
+        .stat-icon.requests {
+            background: var(--gradient-danger);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .stat-trend.positive {
+            color: var(--success);
+        }
+
+        .stat-trend.negative {
+            color: var(--danger);
+        }
+
+        /* Voice Control Panel */
+        .voice-panel {
+            margin: 0 24px 24px;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--elevation-3);
+            border: 1px solid var(--border);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Enhanced Voice Button */
+        .voice-button-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .voice-button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .voice-button.recording {
+            background: var(--gradient-danger);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+            animation: pulse-scale 1.5s infinite;
+        }
+
+        @keyframes pulse-scale {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-button-label {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .voice-waves {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-light);
+            opacity: 0;
+            animation: wave 2s infinite;
+        }
+
+        .voice-button.recording .voice-waves {
+            opacity: 0.3;
+        }
+
+        @keyframes wave {
+            0% { width: 120px; height: 120px; opacity: 0.3; }
+            100% { width: 200px; height: 200px; opacity: 0; }
+        }
+
+        /* Control Grid */
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .control-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            background: var(--background);
+            color: var(--text-primary);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+        }
+
+        .control-btn i {
+            font-size: 18px;
+        }
+
+        /* Audio Visualization */
+        .audio-viz-container {
+            background: var(--background);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 24px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .audio-viz-canvas {
+            width: 100%;
+            height: 80px;
+            position: relative;
+        }
+
+        .viz-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+            height: 100%;
+        }
+
+        .viz-bar {
+            width: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .viz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Enhanced Events Panel */
+        .events-panel {
+            margin: 0 24px 24px;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--elevation-2);
+            border: 1px solid var(--border);
+        }
+
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .events-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .events-filter {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: none;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .events-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: var(--background);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .event-item {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            background: var(--surface);
+            border-left: 4px solid;
+        }
+
+        .event-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .event-icon.info {
+            background: var(--gradient-primary);
+        }
+
+        .event-icon.success {
+            background: var(--gradient-success);
+        }
+
+        .event-icon.warning {
+            background: var(--gradient-warning);
+        }
+
+        .event-icon.error {
+            background: var(--gradient-danger);
+        }
+
+        .event-content {
+            flex: 1;
+        }
+
+        .event-message {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .event-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* AI Response Panel */
+        .ai-panel {
+            margin: 0 24px 100px;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--elevation-2);
+            border: 1px solid var(--border);
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .ai-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .ai-mood {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--background);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ai-response {
+            background: var(--background);
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.6;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-response::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .ai-action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: var(--background);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .ai-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .ai-action-btn.play {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-around;
+            max-width: 500px;
+            margin: 0 auto;
+            z-index: 1000;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        /* Modal System */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+            box-shadow: var(--elevation-3);
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .setting-group {
+            margin-bottom: 24px;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            background: var(--surface);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .setting-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+        }
+
+        .toggle-checkbox {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #cbd5e1;
+            border-radius: 34px;
+            transition: .4s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: .4s;
+        }
+
+        .toggle-checkbox:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle-checkbox:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Performance Monitor */
+        .performance-monitor {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .performance-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .performance-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .app-container {
+                margin: 60px 0 0;
+                border-radius: 0;
+            }
+            
+            .hero-section {
+                border-radius: 0 0 24px 24px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Enhanced Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <div class="brand-logo">
+                <i class="fas fa-wave-square"></i>
+            </div>
+            <div class="brand-name">AuraVoice</div>
+        </div>
+        <div class="status-right">
+            <div class="status-badge">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">OFFLINE</span>
+            </div>
+            <div class="status-badge" id="latencyBadge">
+                <i class="fas fa-bolt"></i>
+                <span>-- ms</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="version-tag">
+                <i class="fas fa-rocket"></i>
+                SDK v2.0
+            </div>
+            <h1 class="hero-title">Real-time Voice AI</h1>
+            <p class="hero-subtitle">Enterprise-grade voice processing with sub-100ms latency</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon latency">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-down"></i>
+                        12%
+                    </div>
+                </div>
+                <div class="stat-value" id="latencyValue">--</div>
+                <div class="stat-label">Latency</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon quality">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        8%
+                    </div>
+                </div>
+                <div class="stat-value" id="qualityValue">--</div>
+                <div class="stat-label">Voice Quality</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon uptime">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-check"></i>
+                        100%
+                    </div>
+                </div>
+                <div class="stat-value" id="uptimeValue">--</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon requests">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        24%
+                    </div>
+                </div>
+                <div class="stat-value" id="requestsValue">0</div>
+                <div class="stat-label">Requests</div>
+            </div>
+        </div>
+
+        <!-- Voice Control Panel -->
+        <div class="voice-panel">
+            <div class="panel-header">
+                <div class="panel-title">Voice Control</div>
+                <div class="ai-mood">
+                    <i class="fas fa-brain"></i>
+                    <span id="aiMood">Ready</span>
+                </div>
+            </div>
+
+            <div class="voice-button-wrapper">
+                <div class="voice-waves"></div>
+                <button class="voice-button" id="voiceButton" onclick="toggleVoiceControl()">
+                    <i class="fas fa-microphone"></i>
+                    <div class="voice-button-label" id="voiceLabel">Tap to Speak</div>
+                </button>
+            </div>
+
+            <div class="control-grid">
+                <button class="control-btn" id="btnConnect" onclick="connectSDK()">
+                    <i class="fas fa-plug"></i>
+                    <span>Connect</span>
+                </button>
+                <button class="control-btn" id="btnStart" onclick="startStreaming()" disabled>
+                    <i class="fas fa-play"></i>
+                    <span>Start</span>
+                </button>
+                <button class="control-btn" id="btnStop" onclick="stopStreaming()" disabled>
+                    <i class="fas fa-stop"></i>
+                    <span>Stop</span>
+                </button>
+                <button class="control-btn" id="btnConfig" onclick="showConfigModal()">
+                    <i class="fas fa-cog"></i>
+                    <span>Config</span>
+                </button>
+            </div>
+
+            <!-- Audio Visualization -->
+            <div class="audio-viz-container">
+                <div class="audio-viz-canvas">
+                    <div class="viz-bars" id="vizBars"></div>
+                </div>
+                <div class="viz-info">
+                    <span id="audioFormat">Format: --</span>
+                    <span id="sampleRate">Sample Rate: --</span>
+                    <span id="bufferSize">Buffer: --</span>
+                </div>
+            </div>
+
+            <!-- Performance Monitor -->
+            <div class="performance-monitor">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span>Processing Load</span>
+                    <span id="processingLoad">0%</span>
+                </div>
+                <div class="performance-bar">
+                    <div class="performance-fill" id="processingBar"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary);">
+                    <span>Low</span>
+                    <span>Optimal</span>
+                    <span>High</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Panel -->
+        <div class="events-panel">
+            <div class="events-header">
+                <div class="events-title">System Events</div>
+                <div class="events-filter">
+                    <button class="filter-btn active" onclick="filterEvents('all')">All</button>
+                    <button class="filter-btn" onclick="filterEvents('error')">Errors</button>
+                    <button class="filter-btn" onclick="filterEvents('performance')">Performance</button>
+                </div>
+            </div>
+            <div class="events-list" id="eventsList">
+                <div class="event-item">
+                    <div class="event-icon info">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="event-content">
+                        <div class="event-message">AuraVoice SDK v2.0 initialized successfully</div>
+                        <div class="event-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Response Panel -->
+        <div class="ai-panel">
+            <div class="ai-header">
+                <div class="ai-title">AI Response</div>
+                <div class="ai-mood">
+                    <i class="fas fa-robot"></i>
+                    <span id="aiStatus">Processing</span>
+                </div>
+            </div>
+            <div class="ai-response" id="aiResponse">
+                <div id="responseText">Ready to process your voice commands. Click the microphone to begin.</div>
+                <div class="loading-spinner" id="responseSpinner"></div>
+            </div>
+            <div class="ai-actions">
+                <button class="ai-action-btn play" id="btnPlayAudio" onclick="playAudioResponse()" disabled>
+                    <i class="fas fa-play-circle"></i>
+                    Play Audio
+                </button>
+                <button class="ai-action-btn" onclick="copyResponse()">
+                    <i class="fas fa-copy"></i>
+                    Copy Text
+                </button>
+                <button class="ai-action-btn" onclick="clearResponse()">
+                    <i class="fas fa-trash"></i>
+                    Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showSection('dashboard')">
+            <i class="fas fa-chart-bar"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('voice')">
+            <i class="fas fa-microphone"></i>
+            <span>Voice</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('analytics')">
+            <i class="fas fa-chart-pie"></i>
+            <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSettings()">
+            <i class="fas fa-sliders-h"></i>
+            <span>Settings</span>
+        </a>
+    </div>
+
+    <!-- Configuration Modal -->
+    <div class="modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">SDK Configuration</div>
+                <button class="control-btn" onclick="closeModal()" style="padding: 8px 12px; border-radius: 12px;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label class="setting-label">WebSocket Endpoint</label>
+                    <input type="text" class="setting-input" id="inputEndpoint" 
+                           value="wss://api.auravoice.ai/v2/ws" placeholder="wss://your-endpoint.com">
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">API Key</label>
+                    <input type="text" class="setting-input" id="inputApiKey" 
+                           value="aura_sk_****************" placeholder="Enter your API key">
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">Audio Codec</label>
+                    <select class="setting-input" id="selectCodec">
+                        <option value="opus">Opus (Recommended)</option>
+                        <option value="pcm16">PCM 16-bit</option>
+                        <option value="flac">FLAC</option>
+                        <option value="alaw">ALaw</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">Sample Rate</label>
+                    <select class="setting-input" id="selectSampleRate">
+                        <option value="16000">16 kHz</option>
+                        <option value="24000">24 kHz</option>
+                        <option value="48000">48 kHz</option>
+                    </select>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Enable Noise Reduction</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-checkbox" id="toggleNoiseReduction" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Auto Reconnect</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-checkbox" id="toggleAutoReconnect" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-group">
+                    <span class="toggle-label">Enable Analytics</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-checkbox" id="toggleAnalytics" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <button class="control-btn active" onclick="saveConfiguration()" 
+                        style="width: 100%; padding: 16px; margin-top: 20px; font-size: 16px;">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AuraVoice SDK v2.0 - Enhanced State Management
+        const auraVoice = {
+            // Core State
+            version: '2.0.1',
+            connected: false,
+            streaming: false,
+            initialized: false,
+            
+            // Performance Metrics
+            metrics: {
+                latency: 0,
+                quality: 95,
+                uptime: 100,
+                requests: 0,
+                processingLoad: 0,
+                audioChunks: 0,
+                reconnections: 0,
+                errors: 0
+            },
+            
+            // Configuration
+            config: {
+                endpoint: 'wss://api.auravoice.ai/v2/ws',
+                apiKey: 'aura_sk_****************',
+                codec: 'opus',
+                sampleRate: 16000,
+                noiseReduction: true,
+                autoReconnect: true,
+                analytics: true,
+                bufferSize: 2048,
+                maxLatency: 100,
+                enableVAD: true
+            },
+            
+            // AI State
+            ai: {
+                status: 'ready',
+                mood: 'neutral',
+                lastResponse: '',
+                processing: false,
+                confidence: 0
+            },
+            
+            // Internal State
+            _interval: null,
+            _vizInterval: null,
+            _events: [],
+            _audioBuffer: []
+        };
+
+        // DOM Elements
+        const elements = {
+            statusDot: document.getElementById('statusDot'),
+            statusText: document.getElementById('statusText'),
+            latencyBadge: document.getElementById('latencyBadge'),
+            latencyValue: document.getElementById('latencyValue'),
+            qualityValue: document.getElementById('qualityValue'),
+            uptimeValue: document.getElementById('uptimeValue'),
+            requestsValue: document.getElementById('requestsValue'),
+            voiceButton: document.getElementById('voiceButton'),
+            voiceLabel: document.getElementById('voiceLabel'),
+            btnConnect: document.getElementById('btnConnect'),
+            btnStart: document.getElementById('btnStart'),
+            btnStop: document.getElementById('btnStop'),
+            btnConfig: document.getElementById('btnConfig'),
+            aiMood: document.getElementById('aiMood'),
+            aiStatus: document.getElementById('aiStatus'),
+            aiResponse: document.getElementById('aiResponse'),
+            responseText: document.getElementById('responseText'),
+            responseSpinner: document.getElementById('responseSpinner'),
+            vizBars: document.getElementById('vizBars'),
+            audioFormat: document.getElementById('audioFormat'),
+            sampleRate: document.getElementById('sampleRate'),
+            bufferSize: document.getElementById('bufferSize'),
+            processingLoad: document.getElementById('processingLoad'),
+            processingBar: document.getElementById('processingBar'),
+            eventsList: document.getElementById('eventsList'),
+            configModal: document.getElementById('configModal'),
+            btnPlayAudio: document.getElementById('btnPlayAudio')
+        };
+
+        // Initialize AuraVoice SDK
+        function initAuraVoice() {
+            logEvent('AuraVoice SDK v2.0 initializing...', 'info');
+            
+            // Initialize visualization
+            initVisualization();
+            
+            // Update UI
+            updateDashboard();
+            updateControls();
+            
+            // Simulate SDK initialization
+            setTimeout(() => {
+                auraVoice.initialized = true;
+                logEvent('SDK initialized successfully', 'success');
+                logEvent(`Audio codec: ${auraVoice.config.codec.toUpperCase()}`, 'info');
+                logEvent(`Sample rate: ${auraVoice.config.sampleRate}Hz`, 'info');
+                logEvent('Ready for connection', 'info');
+                
+                // Update format display
+                elements.audioFormat.textContent = `Format: ${auraVoice.config.codec.toUpperCase()}`;
+                elements.sampleRate.textContent = `Sample Rate: ${auraVoice.config.sampleRate}Hz`;
+                elements.bufferSize.textContent = `Buffer: ${auraVoice.config.bufferSize} bytes`;
+                
+                updateUI();
+            }, 1000);
+        }
+
+        // Initialize audio visualization
+        function initVisualization() {
+            elements.vizBars.innerHTML = '';
+            for (let i = 0; i < 40; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'viz-bar';
+                bar.style.height = '5px';
+                elements.vizBars.appendChild(bar);
+            }
+        }
+
+        // Update visualization
+        function updateVisualization() {
+            if (!auraVoice.streaming) return;
+            
+            const bars = elements.vizBars.querySelectorAll('.viz-bar');
+            bars.forEach((bar, index) => {
+                const baseHeight = Math.sin(Date.now() / 200 + index * 0.3) * 30 + 20;
+                const noise = Math.random() * 15;
+                const height = baseHeight + noise;
+                bar.style.height = `${height}px`;
+                
+                // Color based on amplitude
+                if (height > 45) {
+                    bar.style.background = 'linear-gradient(to top, #ef4444, #f59e0b)';
+                } else if (height > 30) {
+                    bar.style.background = 'linear-gradient(to top, #f59e0b, #7c3aed)';
+                } else {
+                    bar.style.background = 'linear-gradient(to top, #7c3aed, #8b5cf6)';
+                }
+            });
+        }
+
+        // Log events
+        function logEvent(message, type = 'info') {
+            const event = {
+                id: Date.now(),
+                type,
+                message,
+                timestamp: new Date(),
+                read: false
+            };
+            
+            auraVoice._events.unshift(event);
+            
+            // Update events list
+            updateEventsList();
+            
+            // Console logging for debugging
+            const colors = {
+                info: '#7c3aed',
+                success: '#10b981',
+                warning: '#f59e0b',
+                error: '#ef4444'
+            };
+            console.log(`%c[${type.toUpperCase()}] ${message}`, `color: ${colors[type]}; font-weight: bold;`);
+        }
+
+        // Update events list
+        function updateEventsList() {
+            const recentEvents = auraVoice._events.slice(0, 5);
+            elements.eventsList.innerHTML = '';
+            
+            recentEvents.forEach(event => {
+                const eventItem = document.createElement('div');
+                eventItem.className = 'event-item';
+                
+                const iconClass = {
+                    info: 'fas fa-info-circle',
+                    success: 'fas fa-check-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    error: 'fas fa-times-circle'
+                };
+                
+                const timeAgo = getTimeAgo(event.timestamp);
+                
+                eventItem.innerHTML = `
+                    <div class="event-icon ${event.type}">
+                        <i class="${iconClass[event.type]}"></i>
+                    </div>
+                    <div class="event-content">
+                        <div class="event-message">${event.message}</div>
+                        <div class="event-time">${timeAgo}</div>
+                    </div>
+                `;
+                
+                elements.eventsList.appendChild(eventItem);
+            });
+        }
+
+        // Get time ago string
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            
+            if (seconds < 60) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            return timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            elements.latencyValue.textContent = auraVoice.metrics.latency === 0 ? '--' : `${auraVoice.metrics.latency}ms`;
+            elements.qualityValue.textContent = `${auraVoice.metrics.quality}%`;
+            elements.uptimeValue.textContent = `${auraVoice.metrics.uptime}%`;
+            elements.requestsValue.textContent = auraVoice.metrics.requests;
+            
+            // Update processing load
+            elements.processingLoad.textContent = `${auraVoice.metrics.processingLoad}%`;
+            elements.processingBar.style.width = `${auraVoice.metrics.processingLoad}%`;
+            
+            // Update latency badge
+            const latencyBadge = elements.latencyBadge.querySelector('span:last-child');
+            latencyBadge.textContent = auraVoice.metrics.latency === 0 ? '-- ms' : `${auraVoice.metrics.latency}ms`;
+        }
+
+        // Update UI state
+        function updateUI() {
+            // Update connection status
+            if (auraVoice.connected) {
+                elements.statusDot.classList.add('active');
+                elements.statusText.textContent = 'ONLINE';
+                elements.btnConnect.classList.add('active');
+                elements.btnConnect.innerHTML = '<i class="fas fa-plug"></i><span>Connected</span>';
+                elements.btnStart.disabled = false;
+                elements.btnStop.disabled = true;
+            } else {
+                elements.statusDot.classList.remove('active');
+                elements.statusText.textContent = 'OFFLINE';
+                elements.btnConnect.classList.remove('active');
+                elements.btnConnect.innerHTML = '<i class="fas fa-plug"></i><span>Connect</span>';
+                elements.btnStart.disabled = true;
+                elements.btnStop.disabled = true;
+                
+                // Stop visualization
+                if (auraVoice._vizInterval) {
+                    clearInterval(auraVoice._vizInterval);
+                    auraVoice._vizInterval = null;
+                }
+                
+                // Reset visualization
+                const bars = elements.vizBars.querySelectorAll('.viz-bar');
+                bars.forEach(bar => {
+                    bar.style.height = '5px';
+                    bar.style.background = 'linear-gradient(to top, #7c3aed, #8b5cf6)';
+                });
+            }
+            
+            // Update streaming state
+            if (auraVoice.streaming) {
+                elements.voiceButton.classList.add('recording');
+                elements.voiceLabel.textContent = 'Listening...';
+                elements.btnStart.disabled = true;
+                elements.btnStop.disabled = false;
+                elements.aiMood.textContent = 'Processing';
+                elements.aiStatus.textContent = 'Active';
+                
+                // Start visualization
+                if (!auraVoice._vizInterval) {
+                    auraVoice._vizInterval = setInterval(updateVisualization, 100);
+                }
+            } else {
+                elements.voiceButton.classList.remove('recording');
+                elements.voiceLabel.textContent = 'Tap to Speak';
+                elements.btnStart.disabled = !auraVoice.connected;
+                elements.btnStop.disabled = true;
+                elements.aiMood.textContent = 'Ready';
+                elements.aiStatus.textContent = 'Idle';
+                
+                // Stop visualization
+                if (auraVoice._vizInterval) {
+                    clearInterval(auraVoice._vizInterval);
+                    auraVoice._vizInterval = null;
+                }
+            }
+            
+            // Update AI response state
+            if (auraVoice.ai.processing) {
+                elements.responseSpinner.style.display = 'block';
+                elements.responseText.style.display = 'none';
+            } else {
+                elements.responseSpinner.style.display = 'none';
+                elements.responseText.style.display = 'block';
+            }
+        }
+
+        // Update controls
+        function updateControls() {
+            // Update button states based on SDK state
+            elements.btnConnect.disabled = !auraVoice.initialized;
+        }
+
+        // Connect to AuraVoice service
+        function connectSDK() {
+            if (auraVoice.connected) {
+                disconnectSDK();
+                return;
+            }
+            
+            logEvent('Connecting to AuraVoice service...', 'info');
+            logEvent(`Endpoint: ${auraVoice.config.endpoint}`, 'info');
+            
+            // Simulate connection process
+            simulateConnection();
+        }
+
+        // Simulate connection process
+        function simulateConnection() {
+            // Show connecting state
+            elements.statusText.textContent = 'CONNECTING...';
+            
+            setTimeout(() => {
+                auraVoice.connected = true;
+                auraVoice.metrics.latency = 45;
+                auraVoice.metrics.quality = 96;
+                auraVoice.metrics.uptime = 99.9;
+                
+                logEvent('Connected to AuraVoice service', 'success');
+                logEvent('WebSocket handshake completed', 'success');
+                logEvent('Authentication token validated', 'success');
+                logEvent('Audio pipeline initialized', 'info');
+                
+                updateUI();
+                updateDashboard();
+                
+                // Start monitoring
+                startMonitoring();
+            }, 1500);
+        }
+
+        // Disconnect from service
+        function disconnectSDK() {
+            if (auraVoice.streaming) {
+                stopStreaming();
+            }
+            
+            logEvent('Disconnecting from service...', 'info');
+            
+            // Stop monitoring
+            stopMonitoring();
+            
+            setTimeout(() => {
+                auraVoice.connected = false;
+                auraVoice.metrics.latency = 0;
+                
+                logEvent('Disconnected successfully', 'info');
+                
+                updateUI();
+                updateDashboard();
+            }, 800);
+        }
+
+        // Start voice streaming
+        function startStreaming() {
+            logEvent('Starting voice stream...', 'info');
+            logEvent(`Codec: ${auraVoice.config.codec}, Noise reduction: ${auraVoice.config.noiseReduction ? 'ON' : 'OFF'}`, 'info');
+            
+            // Show processing
+            auraVoice.ai.processing = true;
+            updateUI();
+            
+            setTimeout(() => {
+                auraVoice.streaming = true;
+                auraVoice.metrics.requests++;
+                
+                logEvent('Voice stream started', 'success');
+                logEvent('Audio capture active', 'info');
+                
+                updateUI();
+                updateDashboard();
+                
+                // Start simulated streaming
+                simulateStreaming();
+                simulateAIProcessing();
+            }, 1000);
+        }
+
+        // Stop voice streaming
+        function stopStreaming() {
+            logEvent('Stopping voice stream...', 'info');
+            
+            // Stop visualization
+            if (auraVoice._vizInterval) {
+                clearInterval(auraVoice._vizInterval);
+                auraVoice._vizInterval = null;
+            }
+            
+            auraVoice.streaming = false;
+            auraVoice.ai.processing = false;
+            
+            logEvent('Voice stream stopped', 'info');
+            
+            updateUI();
+        }
+
+        // Toggle voice control
+        function toggleVoiceControl() {
+            if (!auraVoice.connected) {
+                logEvent('Please connect to service first', 'warning');
+                return;
+            }
+            
+            if (!auraVoice.streaming) {
+                startStreaming();
+            } else {
+                stopStreaming();
+            }
+        }
+
+        // Simulate audio streaming
+        function simulateStreaming() {
+            if (!auraVoice.streaming) return;
+            
+            // Simulate audio chunk transmission
+            setTimeout(() => {
+                auraVoice.metrics.audioChunks++;
+                auraVoice.metrics.requests++;
+                
+                // Simulate latency variation
+                const baseLatency = 35;
+                const variation = Math.random() * 20;
+                const networkJitter = Math.random() < 0.1 ? 30 : 0;
+                auraVoice.metrics.latency = Math.floor(baseLatency + variation + networkJitter);
+                
+                // Simulate processing load
+                auraVoice.metrics.processingLoad = Math.min(100, 20 + Math.random() * 30);
+                
+                updateDashboard();
+                
+                // Continue streaming
+                if (auraVoice.streaming) {
+                    simulateStreaming();
+                }
+            }, 200);
+        }
+
+        // Simulate AI processing
+        function simulateAIProcessing() {
+            if (!auraVoice.streaming) return;
+            
+            const processingTime = 1200 + Math.random() * 1500;
+            
+            setTimeout(() => {
+                if (auraVoice.streaming) {
+                    // Generate AI response
+                    generateAIResponse();
+                    
+                    // Schedule next processing
+                    if (auraVoice.streaming) {
+                        simulateAIProcessing();
+                    }
+                }
+            }, processingTime);
+        }
+
+        // Generate AI response
+        function generateAIResponse() {
+            const responses = [
+                {
+                    text: "I understand you're asking about project timelines. Based on the current progress, I estimate completion within 2-3 weeks.",
+                    mood: "analytical",
+                    confidence: 0.92
+                },
+                {
+                    text: "I've analyzed your voice pattern and detected a question about API integration. The documentation recommends using WebSocket for real-time updates.",
+                    mood: "technical",
+                    confidence: 0.88
+                },
+                {
+                    text: "Your request for system status has been processed. All services are operational with 99.9% uptime in the last 24 hours.",
+                    mood: "informative",
+                    confidence: 0.95
+                },
+                {
+                    text: "I've translated your query into Spanish: '¿Podría proporcionar más detalles sobre la integración del SDK?'",
+                    mood: "helpful",
+                    confidence: 0.85
+                },
+                {
+                    text: "Based on your tone, I detect urgency. Let me prioritize your request and escalate if needed.",
+                    mood: "responsive",
+                    confidence: 0.78
+                }
+            ];
+            
+            const response = responses[Math.floor(Math.random() * responses.length)];
+            
+            auraVoice.ai.lastResponse = response.text;
+            auraVoice.ai.mood = response.mood;
+            auraVoice.ai.confidence = response.confidence;
+            auraVoice.ai.processing = false;
+            
+            // Update response display
+            elements.responseText.textContent = response.text;
+            elements.aiMood.textContent = response.mood.charAt(0).toUpperCase() + response.mood.slice(1);
+            
+            // Enable audio play button
+            elements.btnPlayAudio.disabled = false;
+            
+            logEvent(`AI Response generated (${(response.confidence * 100).toFixed(0)}% confidence)`, 'success');
+            logEvent(`Mood: ${response.mood}`, 'info');
+            
+            updateUI();
+        }
+
+        // Play audio response
+        function playAudioResponse() {
+            logEvent('Playing audio response...', 'info');
+            
+            // Simulate audio playback
+            setTimeout(() => {
+                logEvent('Audio playback completed', 'success');
+            }, 1500);
+        }
+
+        // Copy response text
+        function copyResponse() {
+            navigator.clipboard.writeText(auraVoice.ai.lastResponse || elements.responseText.textContent)
+                .then(() => {
+                    logEvent('Response copied to clipboard', 'success');
+                })
+                .catch(err => {
+                    logEvent('Failed to copy text', 'error');
+                });
+        }
+
+        // Clear response
+        function clearResponse() {
+            auraVoice.ai.lastResponse = '';
+            elements.responseText.textContent = 'Ready to process your voice commands. Click the microphone to begin.';
+            elements.btnPlayAudio.disabled = true;
+            logEvent('Response cleared', 'info');
+        }
+
+        // Show configuration modal
+        function showConfigModal() {
+            // Populate form with current config
+            document.getElementById('inputEndpoint').value = auraVoice.config.endpoint;
+            document.getElementById('inputApiKey').value = auraVoice.config.apiKey;
+            document.getElementById('selectCodec').value = auraVoice.config.codec;
+            document.getElementById('selectSampleRate').value = auraVoice.config.sampleRate;
+            document.getElementById('toggleNoiseReduction').checked = auraVoice.config.noiseReduction;
+            document.getElementById('toggleAutoReconnect').checked = auraVoice.config.autoReconnect;
+            document.getElementById('toggleAnalytics').checked = auraVoice.config.analytics;
+            
+            elements.configModal.style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal() {
+            elements.configModal.style.display = 'none';
+        }
+
+        // Save configuration
+        function saveConfiguration() {
+            auraVoice.config = {
+                endpoint: document.getElementById('inputEndpoint').value,
+                apiKey: document.getElementById('inputApiKey').value,
+                codec: document.getElementById('selectCodec').value,
+                sampleRate: parseInt(document.getElementById('selectSampleRate').value),
+                noiseReduction: document.getElementById('toggleNoiseReduction').checked,
+                autoReconnect: document.getElementById('toggleAutoReconnect').checked,
+                analytics: document.getElementById('toggleAnalytics').checked,
+                bufferSize: 2048,
+                maxLatency: 100,
+                enableVAD: true
+            };
+            
+            // Update format display
+            elements.audioFormat.textContent = `Format: ${auraVoice.config.codec.toUpperCase()}`;
+            elements.sampleRate.textContent = `Sample Rate: ${auraVoice.config.sampleRate}Hz`;
+            
+            logEvent('Configuration saved successfully', 'success');
+            logEvent(`Using ${auraVoice.config.codec.toUpperCase()} codec at ${auraVoice.config.sampleRate}Hz`, 'info');
+            
+            closeModal();
+        }
+
+        // Start performance monitoring
+        function startMonitoring() {
+            if (auraVoice._interval) clearInterval(auraVoice._interval);
+            
+            auraVoice._interval = setInterval(() => {
+                // Simulate metric updates
+                if (auraVoice.connected) {
+                    // Update quality (simulate slight variations)
+                    const qualityChange = (Math.random() - 0.5) * 0.5;
+                    auraVoice.metrics.quality = Math.max(90, Math.min(99.9, auraVoice.metrics.quality + qualityChange));
+                    
+                    // Update uptime
+                    auraVoice.metrics.uptime = 99.9 + (Math.random() - 0.5) * 0.1;
+                    
+                    updateDashboard();
+                }
+            }, 5000);
+        }
+
+        // Stop monitoring
+        function stopMonitoring() {
+            if (auraVoice._interval) {
+                clearInterval(auraVoice._interval);
+                auraVoice._interval = null;
+            }
+        }
+
+        // Filter events
+        function filterEvents(filter) {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // In a real implementation, this would filter the events list
+            logEvent(`Filtered events by: ${filter}`, 'info');
+        }
+
+        // Show section
+        function showSection(section) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Scroll to section
+            logEvent(`Switched to ${section} view`, 'info');
+        }
+
+        // Show settings
+        function showSettings() {
+            showConfigModal();
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initAuraVoice();
+            
+            // Close modal on outside click
+            window.onclick = function(event) {
+                if (event.target === elements.configModal) {
+                    closeModal();
+                }
+            };
+            
+            // Update time
+            setInterval(() => {
+                const now = new Date();
+                document.querySelector('.status-time').textContent = 
+                    now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
